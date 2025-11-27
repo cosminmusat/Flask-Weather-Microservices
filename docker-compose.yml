@@ -1,0 +1,41 @@
+version: '3'
+
+services:
+  rest_server:
+    build: .
+    image: rest_server
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/
+      - DATABASE_NAME=MyDatabase
+    networks:
+      - api-network
+
+  mongo:
+    image: mongo:4.4
+    ports:
+      - "27017:27017"
+    networks:
+      - api-network
+      - mongo-network
+    volumes:
+      - db_data:/data/db
+  
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongo
+    networks:
+      - mongo-network
+
+networks:
+  api-network:
+  mongo-network:
+
+volumes:
+  db_data:
